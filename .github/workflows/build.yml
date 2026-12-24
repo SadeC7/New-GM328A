@@ -7,12 +7,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install AVR Tools
         run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc make
-      - name: Compile Firmware
-        run: make clean && make
+      - name: Find Makefile and Compile
+        run: |
+          MAKE_DIR=$(dirname $(find . -name "Makefile" | head -n 1))
+          echo "Derleme klasoru: $MAKE_DIR"
+          cd "$MAKE_DIR"
+          sed -i 's/OPTIMIZE_VECTORS = yes/OPTIMIZE_VECTORS = no/g' Makefile
+          make clean && make
       - name: Upload HEX and EEP
         uses: actions/upload-artifact@v4
         with:
           name: T7-Firmware-Files
           path: |
-            *.hex
-            *.eep
+            **/*.hex
+            **/*.eep
